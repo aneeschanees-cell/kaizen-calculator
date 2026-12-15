@@ -1,0 +1,11 @@
+{
+  "name": "kaizen-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Kaizen Calculator - offline PWA for UAE interior fit-out estimating",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "start": "npx --yes http-server -c-1 -p 8080 ."
+  }
+}
