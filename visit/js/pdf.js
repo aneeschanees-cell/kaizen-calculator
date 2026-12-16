@@ -140,10 +140,10 @@ function render(s, imgs, { fs, rows }) {
   const sub = (t, x) => { doc.setFont(H, 'bold'); doc.setFontSize(z(7.6)); doc.setTextColor(...INK); doc.setCharSpace(0.5); doc.text(t, x, y0 + 3); doc.setCharSpace(0); doc.setDrawColor(...LINE); doc.setLineWidth(0.2); doc.line(x, y0 + 4.4, x + colW, y0 + 4.4); };
   sub('SITE OBSERVATIONS', M); sub('NEXT STEPS', M + colW + colGap);
   const tY = y0 + z(5) + 1;
-  doc.autoTable({ ...base, startY: tY, margin: { ...base.margin, left: M, right: W - M - colW }, tableWidth: colW, body: siteRows.length ? siteRows : [[{ content: 'None recorded', colSpan: 2, styles: { textColor: MUTED } }]], columnStyles: { 0: lab2 }, styles: { ...base.styles, valign: 'top' } });
+  doc.autoTable({ ...base, startY: tY, margin: { ...base.margin, left: M, right: W - M - colW }, tableWidth: colW, body: siteRows.length ? siteRows : [['-', 'None recorded']], columnStyles: { 0: lab2 }, styles: { ...base.styles, valign: 'top' } });
   yL = doc.lastAutoTable.finalY; const pL = doc.getNumberOfPages();
   doc.setPage(1);
-  doc.autoTable({ ...base, startY: tY, margin: { ...base.margin, left: M + colW + colGap, right: M }, tableWidth: colW, body: nextRows.length ? nextRows : [[{ content: 'None recorded', colSpan: 2, styles: { textColor: MUTED } }]], columnStyles: { 0: lab2 }, styles: { ...base.styles, valign: 'top' } });
+  doc.autoTable({ ...base, startY: tY, margin: { ...base.margin, left: M + colW + colGap, right: M }, tableWidth: colW, body: nextRows.length ? nextRows : [['-', 'None recorded']], columnStyles: { 0: lab2 }, styles: { ...base.styles, valign: 'top' } });
   yR = doc.lastAutoTable.finalY;
   y = Math.max(yL, yR) + 3;
   let fits = doc.getNumberOfPages() === 1 && pL === 1;
@@ -177,7 +177,7 @@ function drawPhoto(doc, p, im, k, x, y, w, h, H, B) {
   doc.text(doc.splitTextToSize(label, w)[0], x, y + h + 3.2);
 }
 
-function finish({ doc, shown, H, B }, s, imgs) {
+function finish({ doc, shown, H, B, fits }, s, imgs) {
   // appendix pages for photos that did not fit on the sheet
   const rest = s.photos.length - shown;
   if (rest > 0) {
@@ -205,5 +205,5 @@ function finish({ doc, shown, H, B }, s, imgs) {
   }
   const pr = progress(s);
   doc.setProperties({ title: `Site Visit Report - ${safe(s.info.project)}`, subject: `${pr.inScope} scope items, ${pr.photos} photos`, author: safe(s.info.visitedBy), creator: 'Kaizen Site Visit app' });
-  return { blob: doc.output('blob'), filename: fileBase(s) + '.pdf', pages, onePage: pages === 1 };
+  return { blob: doc.output('blob'), filename: fileBase(s) + '.pdf', pages, onePage: pages === 1, overflow: !fits };
 }

@@ -403,6 +403,7 @@ async function sendFlow() {
   const mailto = `mailto:${encodeURIComponent(to)}?${cc ? 'cc=' + encodeURIComponent(cc) + '&' : ''}subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body + '\n\n(PDF attached: ' + out.filename + ')')}`;
   dialog(`<h2>Report ready</h2>
     <dl class="kv"><dt>File</dt><dd>${esc(out.filename)}</dd><dt>Size</dt><dd>${mb(out.blob)} · ${out.onePage ? '1 page' : `1 page + ${out.pages - 1} photo appendix page${out.pages > 2 ? 's' : ''}`}</dd><dt>Send to</dt><dd>${esc(to || 'Not set')}${cc ? '<br>cc ' + esc(cc) : ''}</dd></dl>
+    ${out.overflow ? '<p class="warn" style="margin-top:10px">The notes are too long to fit on one A4 page, so the report runs onto a second page. Shorten the brief, scope notes or observations if you need a single page.</p>' : ''}
     ${out.blob.size > 20 * 1048576 ? '<p class="warn" style="margin-top:10px">This file is over 20 MB and may be rejected by email. Remove some photos or send it by OneDrive link.</p>' : ''}
     <div class="stack" style="margin-top:14px">
       ${canShare ? `<button class="btn pri" data-share>${I.send}Email / share PDF</button><p class="hint" style="margin:-2px 0 4px">Choose Outlook or Gmail. The PDF is attached. Enter <b>${esc(to)}</b> as recipient if it is not filled in.</p>` : ''}
