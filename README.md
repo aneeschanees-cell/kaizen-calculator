@@ -128,8 +128,8 @@ Quick app for a **first site visit**, before a detailed survey: understand what 
 | 4 Photos | Camera, gallery, sketch, mark-up, tag to a trade, caption |
 | 5 Next steps | Agreed actions (quote, detailed survey, drawings, MEP visit…), lead priority, follow-up date |
 
-**Report:** A4 "Site Visit Report" PDF with Kaizen header, slogan and standard footer. Only Yes/TBC trades are listed; "No" items are summarised in one line. Photos follow on their own pages, two per row.
+**Report:** one-page A4 "Site Visit Report" in the Kaizen Interiors design system (approved lockup, black on white, gold for TBC). Yes/TBC trades are listed two per row; "No" items are summarised in one line. Up to 6 photos sit on the page; text steps down in size to keep it on one sheet, and any extra photos go to an appendix page.
 
-**Logo:** Settings > Company logo. Upload the approved logo (PNG, transparent background preferred). It is stored on the phone and used in the app header and on every report. Without it, the KAIZEN INTERIORS text wordmark is used.
+**Logo:** `visit/img/kaizen-lockup.png` is the primary lockup from the Kaizen Interiors design system (trimmed, transparent). App icons use the metal K mark. Do not redraw or recolour either.
 
 On release: bump `VERSION` in `visit/sw.js` and `APP_VERSION` in `visit/js/app.js`. The visit app reuses `survey/css/survey.css`, so a change there affects both apps.

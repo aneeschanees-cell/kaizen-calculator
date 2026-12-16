@@ -9,7 +9,7 @@ export const APP_VERSION = '1.0.0';
 const $ = (s, r = document) => r.querySelector(s);
 const view = $('#view');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const DEF = { surveyor: '', officeTo: 'info.kaizeninteriors@kpme.com', officeCc: '', quality: 'standard', logo: null };
+const DEF = { surveyor: '', officeTo: 'info.kaizeninteriors@kpme.com', officeCc: '', quality: 'standard' };
 let settings = { ...DEF };
 let cur = null; // survey being edited
 let pads = [];
@@ -402,7 +402,7 @@ async function sendFlow() {
   const to = settings.officeTo, cc = settings.officeCc;
   const mailto = `mailto:${encodeURIComponent(to)}?${cc ? 'cc=' + encodeURIComponent(cc) + '&' : ''}subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body + '\n\n(PDF attached: ' + out.filename + ')')}`;
   dialog(`<h2>Report ready</h2>
-    <dl class="kv"><dt>File</dt><dd>${esc(out.filename)}</dd><dt>Size</dt><dd>${mb(out.blob)} · ${out.pages} page${out.pages > 1 ? 's' : ''}</dd><dt>Send to</dt><dd>${esc(to || 'Not set')}${cc ? '<br>cc ' + esc(cc) : ''}</dd></dl>
+    <dl class="kv"><dt>File</dt><dd>${esc(out.filename)}</dd><dt>Size</dt><dd>${mb(out.blob)} · ${out.onePage ? '1 page' : `1 page + ${out.pages - 1} photo appendix page${out.pages > 2 ? 's' : ''}`}</dd><dt>Send to</dt><dd>${esc(to || 'Not set')}${cc ? '<br>cc ' + esc(cc) : ''}</dd></dl>
     ${out.blob.size > 20 * 1048576 ? '<p class="warn" style="margin-top:10px">This file is over 20 MB and may be rejected by email. Remove some photos or send it by OneDrive link.</p>' : ''}
     <div class="stack" style="margin-top:14px">
       ${canShare ? `<button class="btn pri" data-share>${I.send}Email / share PDF</button><p class="hint" style="margin:-2px 0 4px">Choose Outlook or Gmail. The PDF is attached. Enter <b>${esc(to)}</b> as recipient if it is not filled in.</p>` : ''}
@@ -433,36 +433,11 @@ async function previewFlow() {
 }
 
 // ---------- settings ----------
-function applyLogo() {
-  const b = $('.brand');
-  const l = settings.logo;
-  b.innerHTML = l && l.data ? `<img src="${l.data}" alt="Kaizen Interiors"><span>SITE VISIT</span>` : '<b>KAIZEN</b><span>INTERIORS · SITE VISIT</span>';
-  b.classList.toggle('logo', !!(l && l.data));
-}
-async function pickLogo() {
-  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/png,image/jpeg';
-  inp.onchange = async () => {
-    const f = inp.files[0]; if (!f) return;
-    try {
-      const url = URL.createObjectURL(f); const img = await loadImage(url); URL.revokeObjectURL(url);
-      const k = Math.min(1, 900 / img.naturalWidth); const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
-      const c = document.createElement('canvas'); c.width = w; c.height = h;
-      const x = c.getContext('2d');
-      const png = f.type === 'image/png';
-      if (!png) { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); }
-      x.drawImage(img, 0, 0, w, h);
-      settings.logo = { data: c.toDataURL(png ? 'image/png' : 'image/jpeg', 0.9), w, h };
-      await kv.set('settings', settings); applyLogo(); renderSettings(); toast('Logo saved. It will appear on the app and on every report.');
-    } catch (e) { toast('Could not read logo: ' + e.message); }
-  };
-  inp.click();
-}
 async function renderSettings() {
   $('#act').classList.add('hidden');
   let est = '';
   try { const e = await navigator.storage.estimate(); est = `${(e.usage / 1048576).toFixed(1)} MB used of about ${(e.quota / 1073741824).toFixed(1)} GB available`; } catch {}
   const persisted = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : false;
-  const l = settings.logo;
   view.innerHTML = `
     <section class="sec"><header><h2>SETTINGS</h2></header><div class="bd"><div class="grid">
       <label class="f"><span>Your name <small>(fills "Visited by")</small></span><input data-s="surveyor" value="${esc(settings.surveyor)}"></label>
@@ -470,10 +445,6 @@ async function renderSettings() {
       <label class="f"><span>Cc <small>(optional)</small></span><input data-s="officeCc" type="email" inputmode="email" value="${esc(settings.officeCc)}"></label>
       <label class="f"><span>Photo quality</span><select data-s="quality"><option value="standard"${settings.quality !== 'high' ? ' selected' : ''}>Standard (smaller email)</option><option value="high"${settings.quality === 'high' ? ' selected' : ''}>High (larger files)</option></select></label>
     </div></div></section>
-    <section class="sec"><header><h2>COMPANY LOGO</h2></header><div class="bd">
-      ${l && l.data ? `<div class="logoprev"><img src="${l.data}" alt="Current logo"></div>` : '<p class="hint" style="margin-top:0">No logo set. Reports use the KAIZEN INTERIORS text wordmark until you add the approved logo (PNG with transparent background works best).</p>'}
-      <div class="row" style="margin-top:10px"><button class="btn sp" id="logoBtn">${l && l.data ? 'Replace logo' : 'Add company logo'}</button>${l && l.data ? '<button class="btn dng sp" id="logoDel">Remove</button>' : ''}</div>
-    </div></section>
     <section class="sec"><header><h2>DATA ON THIS DEVICE</h2></header><div class="bd">
       <p class="hint" style="margin-top:0">Visits are stored only on this phone. ${esc(est)}. Storage protection: <b>${persisted ? 'on' : 'off'}</b>.</p>
       <div class="stack" style="display:grid;gap:8px">
@@ -487,8 +458,6 @@ async function renderSettings() {
   view.oninput = view.onchange = (e) => { const k = e.target.dataset.s; if (!k) return; settings[k] = e.target.value; kv.set('settings', settings); };
   view.onclick = null;
   $('#persistBtn') && ($('#persistBtn').onclick = async () => { const ok = await navigator.storage.persist(); toast(ok ? 'Storage protected' : 'The browser did not allow it. Install the app to the home screen and try again.'); renderSettings(); });
-  $('#logoBtn').onclick = pickLogo;
-  $('#logoDel') && ($('#logoDel').onclick = async () => { delete settings.logo; await kv.set('settings', settings); applyLogo(); renderSettings(); toast('Logo removed'); });
   $('#expBtn').onclick = exportBackup;
   $('#impBtn').onclick = importBackup;
 }
@@ -526,7 +495,6 @@ async function start() {
   $('#pdfBtn').onclick = previewFlow;
   $('#sendBtn').onclick = sendFlow;
   $('#back').onclick = (e) => { e.preventDefault(); location.hash = '#list'; };
-  applyLogo();
   preloadFonts();
   await route();
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.__NO_SW) navigator.serviceWorker.register('sw.js').catch(() => {});

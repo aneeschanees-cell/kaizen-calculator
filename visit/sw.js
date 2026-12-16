@@ -6,7 +6,7 @@ const ASSETS = [
   '../vendor/jspdf.umd.min.js', '../vendor/jspdf.plugin.autotable.min.js',
   '../fonts/Montserrat-Bold.woff2', '../fonts/Montserrat-SemiBold.woff2', '../fonts/Nunito-Regular.woff2', '../fonts/Nunito-SemiBold.woff2', '../fonts/Nunito-Bold.woff2',
   '../fonts/Montserrat-Bold.ttf', '../fonts/Nunito-Regular.ttf', '../fonts/Nunito-Bold.ttf',
-  '../icons/icon-192.png', '../icons/icon-512.png', '../icons/maskable-512.png', '../icons/apple-touch-icon.png',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'img/kaizen-lockup.png',
 ];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
