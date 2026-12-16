@@ -1,11 +1,11 @@
 // Kaizen Site Visit: quick offline app for a first site visit. Captures the fit-out scope, brief and photos, sends a short PDF report.
 import { visits as surveys, photos, kv, uid, memoryOnly } from './db.js';
 import { blank, PREMISES, OCCUPANCY, SCOPE_STATUS, DESIGN, DRAWINGS, PRIORITY, NEXT, missing, progress, tags, fileBase, fmtDate } from './model.js';
-import { compress, blobToDataURL, dataURLToBlob, loadImage } from './image.js';
+import { compress, blobToDataURL, dataURLToBlob, loadImage, loadBlobImage } from './image.js';
 import { pad } from './pad.js';
 import { buildPdf, preloadFonts, pdfReady } from './pdf.js';
 
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.0.1';
 const $ = (s, r = document) => r.querySelector(s);
 const view = $('#view');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -304,7 +304,7 @@ function pickPhotos(tag, camera) {
 // Full-screen drawing: blank sketch or mark-up over a photo
 async function sketch(photoId) {
   let bg = null, rec = null;
-  if (photoId) { rec = await photos.get(photoId); if (!rec) return; bg = await loadImage(URL.createObjectURL(rec.blob)); }
+  if (photoId) { rec = await photos.get(photoId); if (!rec) return; try { bg = await loadBlobImage(rec.blob); } catch { toast('This photo could not be read. Remove it and add it again.'); return; } }
   const el = document.createElement('div'); el.className = 'full';
   const colors = [['#1c2430', 'Black'], ['#d32f2f', 'Red'], ['#1565c0', 'Blue'], ['#f0b440', 'Amber']];
   el.innerHTML = `<div class="tb"><button class="ib" data-x>Cancel</button><span class="sp"></span>
@@ -482,7 +482,7 @@ function importBackup() {
       if (d.app !== 'kaizen-visit' || !Array.isArray(d.surveys)) throw new Error('Not a Kaizen site visit backup');
       const have = new Set((await surveys.all()).map((s) => s.id));
       const add = d.surveys.filter((s) => !have.has(s.id));
-      for (const p of d.photos || []) if (add.some((s) => s.id === p.survey)) { const { data, ...rest } = p; await photos.put({ ...rest, blob: await dataURLToBlob(data) }); }
+      for (const p of d.photos || []) if (add.some((s) => s.id === p.survey)) { const { data, ...rest } = p; await photos.put({ ...rest, blob: dataURLToBlob(data) }); }
       for (const s of add) await surveys.put(s);
       toast(`Restored ${add.length} visit${add.length === 1 ? '' : 's'}${d.surveys.length - add.length ? `, ${d.surveys.length - add.length} already on device` : ''}`);
     } catch (e) { toast('Restore failed: ' + e.message, 5000); }

@@ -38,7 +38,9 @@ export async function buildPdf(s, settings = {}, onStep = () => {}) {
   for (let k = 0; k < s.photos.length; k++) {
     onStep(`Preparing photo ${k + 1} of ${s.photos.length}`);
     const rec = await photos.get(s.photos[k].id);
-    imgs.push(rec && rec.blob ? await forPdf(rec.blob, 1000, 0.66) : null);
+    let im = null;
+    try { if (rec && rec.blob) im = await forPdf(rec.blob, 1000, 0.66); } catch (e) { console.warn('photo skipped', e); }
+    imgs.push(im); // a photo that cannot be read prints as a labelled blank box, it does not stop the report
   }
   // try the largest text and most photos that still fit on one page
   const maxRows = Math.ceil(Math.min(s.photos.length, MAX_ON_PAGE) / 3);
@@ -171,6 +173,7 @@ function render(s, imgs, { fs, rows }) {
 
 function drawPhoto(doc, p, im, k, x, y, w, h, H, B) {
   doc.setFillColor(...ZEBRA); doc.setDrawColor(...LINE); doc.setLineWidth(0.15); doc.rect(x, y, w, h, 'FD');
+  if (!im) { doc.setFont(B, 'normal'); doc.setFontSize(7); doc.setTextColor(...MUTED); doc.text('Photo could not be read. Re-add it in the app.', x + w / 2, y + h / 2, { align: 'center', maxWidth: w - 4 }); }
   if (im) { const k2 = Math.min(w / im.w, h / im.h), iw = im.w * k2, ih = im.h * k2; doc.addImage(im.data, 'JPEG', x + (w - iw) / 2, y + (h - ih) / 2, iw, ih, undefined, 'FAST'); }
   const label = `${p.kind === 'sketch' ? 'S' : 'P'}${k + 1}  ${safe(p.caption) || safe(p.tag) || ''}`;
   doc.setFont(B, 'normal'); doc.setFontSize(6.6); doc.setTextColor(...INK);

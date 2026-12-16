@@ -55,11 +55,23 @@ export const visits = {
     return tx('surveys', 'readwrite', (s) => s.delete(id));
   },
 };
+// Photos are stored as ArrayBuffer, not Blob: iOS Safari / WebKit can return Blobs from IndexedDB
+// that no longer load as images ("Could not read image"). Callers still put and get { blob }.
+const toBuf = (b) => (b.arrayBuffer ? b.arrayBuffer() : new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsArrayBuffer(b); }));
+async function pack(p) {
+  const r = { ...p };
+  if (r.blob) { r.type = r.blob.type || 'image/jpeg'; r.buf = await toBuf(r.blob); delete r.blob; }
+  return r;
+}
+function unpack(r) {
+  if (r && r.buf && !r.blob) return { ...r, blob: new Blob([r.buf], { type: r.type || 'image/jpeg' }) };
+  return r;
+}
 export const photos = {
-  get: (id) => tx('photos', 'readonly', (s) => s.get(id)),
-  put: (p) => tx('photos', 'readwrite', (s) => s.put(p)),
+  get: (id) => tx('photos', 'readonly', (s) => s.get(id)).then(unpack),
+  put: async (p) => { const r = await pack(p); return tx('photos', 'readwrite', (s) => s.put(r)); },
   remove: (id) => tx('photos', 'readwrite', (s) => s.delete(id)),
-  forSurvey: (sid) => tx('photos', 'readonly', (s) => s.index('survey').getAll(sid)).then((l) => l || []),
+  forSurvey: (sid) => tx('photos', 'readonly', (s) => s.index('survey').getAll(sid)).then((l) => (l || []).map(unpack)),
 };
 export const kv = {
   get: (k, d) => tx('kv', 'readonly', (s) => s.get(k)).then((v) => (v === undefined ? d : v)).catch(() => d),
