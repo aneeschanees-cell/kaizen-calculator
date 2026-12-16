@@ -1,0 +1,37 @@
+/* Kaizen Site Visit: Kaizen Interiors design system on top of the shared survey stylesheet.
+   Black on white, metal grey, gold as the only accent, near-square corners, hairlines instead of shadows. */
+:root{
+  --bg:#fafafa;--surface:#fff;--surface2:#f0f0f0;--ink:#000;--muted:#6e6e6e;--line:#dbdbdb;
+  --navy:#000;--navy2:#262626;--amber:#d5ab34;--amber-bg:#fbf4dd;--amber-line:#e8d08a;
+  --ok:#000;--danger:#000;--danger-bg:#f0f0f0;--shadow:none;--r:2px;
+}
+body{letter-spacing:.01em}
+.bar{background:#fff;color:#000;border-bottom:1px solid var(--line)}
+.bar .ib{color:#000;border-color:var(--line)}
+.brand{flex-direction:row;align-items:center;gap:10px}
+.brand img{height:40px;width:auto;display:block}
+.brand span{font:600 10.5px var(--hf);color:var(--muted);letter-spacing:.14em;opacity:1;border-left:1px solid var(--line);padding-left:10px}
+.save{color:var(--muted)}
+.btn,.sv,.sec,.hero,.dlg,.pc,.cam,.num,.seg,.chips a,.f input,.f select,.f textarea,.in,.warn,.search{border-radius:2px!important}
+.btn.amb{background:var(--amber);border-color:var(--amber);color:#000}
+.btn.pri:hover{background:#262626}
+.sec>header{background:#fff;color:#000;border-bottom:1px solid #000}
+.sec>header h2{letter-spacing:.12em;font-size:13.5px}
+.sec>header small{color:var(--muted)}
+.chips a.on{background:#000;border-color:#000;color:#fff}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:#000;box-shadow:0 0 0 2px rgba(0,0,0,.12)}
+:focus-visible{outline:2px solid #000;outline-offset:2px}
+.badge.draft{background:var(--amber-bg);border-color:var(--amber-line);color:#000}
+.warn{color:#000}
+.full .tb{background:#000}
+.btn.dng{color:#000;border-color:#838483}
+.seg button.on{background:#000;color:#fff}
+.seg button.on[data-v=No]{background:#838483;color:#fff}
+.seg button.on[data-v=TBC],.seg button.on[data-v=Hot]{background:var(--amber);color:#000}
+.seg.wrap{flex-wrap:wrap}
+.seg.wrap button{flex:1 1 auto;min-width:30%;padding:0 10px}
+.chk{display:grid;gap:6px}
+.chk label{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:2px;background:var(--surface);font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:#000;flex:none}
+.chk label:has(input:checked){border-color:#000;font-weight:600}
+.hero a,.hint a{color:#000;font-weight:600}
