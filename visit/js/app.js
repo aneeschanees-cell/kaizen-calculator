@@ -5,7 +5,7 @@ import { compress, blobToDataURL, dataURLToBlob, loadImage, loadBlobImage } from
 import { pad } from './pad.js';
 import { buildPdf, preloadFonts, pdfReady } from './pdf.js';
 
-export const APP_VERSION = '1.0.1';
+export const APP_VERSION = '1.0.2';
 const $ = (s, r = document) => r.querySelector(s);
 const view = $('#view');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -91,6 +91,8 @@ async function route() {
   if (r === 's' && id) {
     const s = await surveys.get(id);
     if (!s) { location.hash = '#list'; return; }
+    // wording changed in 1.0.2: keep visits saved with the old label ticked
+    if (s.next && s.next.actions) s.next.actions = s.next.actions.map((a) => (a === 'MEP subcontractor site visit' ? 'MEP team site visit' : a));
     cur = s; renderSurvey();
   } else if (r === 'settings') { cur = null; renderSettings(); }
   else { cur = null; renderList(); }

@@ -1,5 +1,5 @@
 // Kaizen Site Visit service worker: precache the app so it opens with no signal on site.
-const VERSION = 'kv-v1.0.1';
+const VERSION = 'kv-v1.0.2';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', '../survey/css/survey.css', 'css/visit.css',
   'js/app.js', 'js/db.js', 'js/model.js', 'js/image.js', 'js/pad.js', 'js/pdf.js',

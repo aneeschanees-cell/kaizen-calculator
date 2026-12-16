@@ -18,7 +18,7 @@ export const SCOPE = [
 ];
 export const NEXT = [
   'Prepare quotation', 'Detailed site survey (SCR-001) needed', 'Request drawings / landlord fit-out guide',
-  'Prepare design concept', 'MEP subcontractor site visit', 'Arrange client meeting',
+  'Prepare design concept', 'MEP team site visit', 'Joinery team site visit', 'Arrange client meeting',
 ];
 
 export function blank(defaults = {}) {

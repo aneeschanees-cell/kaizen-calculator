@@ -126,7 +126,7 @@ Quick app for a **first site visit**, before a detailed survey: understand what 
 | 2 Fit-out scope | 15 trades (strip-out to approvals) marked Yes / No / TBC with a note and photo button each, plus custom items |
 | 3 Site observations | Existing condition, access / working hours / building rules, risks and items to confirm |
 | 4 Photos | Camera, gallery, sketch, mark-up, tag to a trade, caption |
-| 5 Next steps | Agreed actions (quote, detailed survey, drawings, MEP visit…), lead priority, follow-up date |
+| 5 Next steps | Agreed actions (quote, detailed survey, drawings, MEP or joinery team visit…), lead priority, follow-up date |
 
 **Report:** one-page A4 "Site Visit Report" in the Kaizen Interiors design system (approved lockup, black on white, gold for TBC). Yes/TBC trades are listed two per row; "No" items are summarised in one line. Up to 6 photos sit on the page; text steps down in size to keep it on one sheet, and any extra photos go to an appendix page.
 
