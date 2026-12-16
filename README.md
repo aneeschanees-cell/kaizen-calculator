@@ -112,3 +112,24 @@ Offline field app for the first site visit on a new enquiry. It follows form **S
 **Storage.** Surveys and photos are kept in IndexedDB on the phone, autosaved on every change. Photos are resized to about 1600 px (~0.3 MB). Settings has backup/restore to a JSON file. Nothing is uploaded anywhere.
 
 On release: bump `VERSION` in `survey/sw.js` and `APP_VERSION` in `survey/js/app.js`.
+
+# Kaizen Site Visit (`/visit/`)
+
+Quick app for a **first site visit**, before a detailed survey: understand what the client wants, which fit-out trades are in scope, and take photos. Lighter than the Site Survey: no room-by-room measurements, condition checklist or signatures.
+
+**Open it at** `<your site>/visit/` and use *Add to Home Screen*. It installs as its own app (Kaizen Visit) and keeps its own data on the phone, separate from the survey app.
+
+| Section | What is captured |
+|---|---|
+| Project details | Project, ref, client and contact, location, unit, GPS, date/time, visited by, met on site, premises type, site status, approx. area |
+| 1 Client brief | Requirement in the client's words, design status, drawings, budget indication, target timeline, decision maker |
+| 2 Fit-out scope | 15 trades (strip-out to approvals) marked Yes / No / TBC with a note and photo button each, plus custom items |
+| 3 Site observations | Existing condition, access / working hours / building rules, risks and items to confirm |
+| 4 Photos | Camera, gallery, sketch, mark-up, tag to a trade, caption |
+| 5 Next steps | Agreed actions (quote, detailed survey, drawings, MEP visit…), lead priority, follow-up date |
+
+**Report:** A4 "Site Visit Report" PDF with Kaizen header, slogan and standard footer. Only Yes/TBC trades are listed; "No" items are summarised in one line. Photos follow on their own pages, two per row.
+
+**Logo:** Settings > Company logo. Upload the approved logo (PNG, transparent background preferred). It is stored on the phone and used in the app header and on every report. Without it, the KAIZEN INTERIORS text wordmark is used.
+
+On release: bump `VERSION` in `visit/sw.js` and `APP_VERSION` in `visit/js/app.js`. The visit app reuses `survey/css/survey.css`, so a change there affects both apps.

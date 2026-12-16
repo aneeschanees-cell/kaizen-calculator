@@ -1,0 +1,16 @@
+/* Kaizen Site Visit: additions on top of the shared survey stylesheet */
+.brand.logo{flex-direction:row;align-items:center;gap:8px}
+.brand.logo img{height:34px;max-width:150px;object-fit:contain;background:#fff;border-radius:6px;padding:3px 6px}
+.brand.logo span{font:600 10.5px var(--hf);opacity:.8;letter-spacing:.05em}
+.seg button.on[data-v=Yes]{background:var(--ok)}
+.seg button.on[data-v=No]{background:var(--danger)}
+.seg button.on[data-v=TBC],.seg button.on[data-v=Hot]{background:var(--amber)}
+.seg.wrap{flex-wrap:wrap}
+.seg.wrap button{flex:1 1 auto;min-width:30%;padding:0 10px}
+.chk{display:grid;gap:6px}
+.chk label{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--navy);flex:none}
+.chk label:has(input:checked){border-color:var(--navy);background:var(--surface2);font-weight:600}
+.logoprev{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+.logoprev img{max-height:70px;max-width:100%;object-fit:contain}
+.hero a,.hint a{color:var(--navy);font-weight:600}
