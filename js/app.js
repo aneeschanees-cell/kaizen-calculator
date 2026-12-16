@@ -3,7 +3,7 @@ import * as store from './store.js';
 import { esc, money, qty, fmtSummary, fmtBreak, fieldValueText, today, dt } from './format.js';
 import { buildPdf, preloadFonts, pdfReady } from './pdf.js';
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const view = $('#view');

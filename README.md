@@ -88,3 +88,27 @@ tests/calc.test.mjs   formula tests
 ```
 
 Note: no approved Kaizen logo file was available, so the app uses a text wordmark. Replace `icons/*` and the header wordmark when the logo is supplied.
+
+---
+
+# Kaizen Site Survey (`/survey/`)
+
+Offline field app for the first site visit on a new enquiry. It follows form **SCR-001 Site Condition Report** and produces the same report as an A4 PDF.
+
+**Open it at** `<your site>/survey/` and use *Add to Home Screen*. It installs as its own app (Kaizen Survey) next to the calculator and shares its fonts, icons and PDF library.
+
+| Section | What the engineer records |
+|---|---|
+| Project details | Project, enquiry ref, client and contact, location, unit, GPS (one tap), date/time, surveyor, site contact, premises type, site status |
+| 1 Spaces | Unlimited spaces: L × W × H, auto area (or typed area for irregular rooms, marked *), ceiling type, notes, total area |
+| 2 Conditions | The 20 SCR-001 items with tap buttons for Good/Fair/Poor/N/A and Retain/Demo/New/N/A, qty, notes, photo per item; extra items can be added |
+| 3 Authority | The two SCR-001 rows plus free zone/master developer approval, fit-out guide, working hours, service lift, loading bay, deposit; extra rows can be added |
+| 4 Notes | Client scope, observations/risks/assumptions, budget indication, target timeline |
+| 5 Photos | Camera or gallery, tagged to a space or checklist item, caption, finger mark-up; freehand site sketches |
+| 6 Sign-off | Surveyor finger signature, optional client representative signature |
+
+**Send to office** builds the PDF (`SCR_<Project>_<date>.pdf`). On phones that support it, the share sheet opens with the PDF attached so the engineer picks Outlook or Gmail. Otherwise the PDF downloads and an email draft opens addressed to the office (set in Settings, default info.kaizeninteriors@kpme.com) with a summary in the body. A web app cannot attach a file to an email by itself; that is a browser security limit.
+
+**Storage.** Surveys and photos are kept in IndexedDB on the phone, autosaved on every change. Photos are resized to about 1600 px (~0.3 MB). Settings has backup/restore to a JSON file. Nothing is uploaded anywhere.
+
+On release: bump `VERSION` in `survey/sw.js` and `APP_VERSION` in `survey/js/app.js`.
