@@ -1,5 +1,5 @@
 // Kaizen Site Survey: offline field app for first site visits. Builds form SCR-001 as a PDF.
-import { surveys, photos, kv, uid } from './db.js';
+import { surveys, photos, kv, uid, memoryOnly } from './db.js';
 import { blank, room, CEILING, CONDITION, ACTION, YNA, PREMISES, OCCUPANCY, roomArea, totalArea, f2, missing, progress, tags, fileBase, fmtDate } from './model.js';
 import { compress, blobToDataURL, dataURLToBlob, loadImage } from './image.js';
 import { pad } from './pad.js';
@@ -102,7 +102,7 @@ window.addEventListener('hashchange', route);
 async function renderList() {
   $('#act').classList.add('hidden');
   const all = await surveys.all();
-  view.innerHTML = `
+  view.innerHTML = `${memoryOnly() ? '<p class="warn">This browser view cannot store data. Surveys are kept only until you close or reload it, so send the PDF before leaving.</p>' : ''}
     <section class="hero">
       <h1>Site surveys</h1>
       <p>Record measurements, existing conditions, photos and sign-off on site, then send the Site Condition Report (SCR-001) to the office as a PDF. Works offline. Data stays on this device until you send or back it up.</p>
@@ -468,7 +468,7 @@ async function sendFlow() {
       ${cur.status !== 'sent' ? '<button class="btn ghost" data-sent>Mark as sent</button>' : ''}
       <button class="btn ghost" data-close>Close</button>
     </div>`, (s, close) => {
-    const dl = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(out.blob); a.download = out.filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
+    const dl = () => { if (window.__saveFile) return window.__saveFile(out.filename, out.blob); const a = document.createElement('a'); a.href = URL.createObjectURL(out.blob); a.download = out.filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
     s.querySelector('[data-share]')?.addEventListener('click', async () => {
       try { await navigator.share({ files: [file], title: subject, text: body }); await markSent(); close(); renderSurveyKeep(); toast('Shared. Survey marked as sent.'); }
       catch (e) { if (e.name !== 'AbortError') toast('Sharing failed: ' + e.message); }
@@ -482,7 +482,8 @@ async function sendFlow() {
 async function previewFlow() {
   const out = await makePdf(); if (!out) return;
   const u = URL.createObjectURL(out.blob);
-  const w = window.open(u, '_blank');
+  const w = window.__saveFile ? null : window.open(u, '_blank');
+  if (window.__saveFile) { window.__saveFile(out.filename, out.blob); return; }
   if (!w) { const a = document.createElement('a'); a.href = u; a.download = out.filename; a.click(); }
   setTimeout(() => URL.revokeObjectURL(u), 120000);
 }
@@ -525,6 +526,7 @@ async function exportBackup() {
   const name = `kaizen-surveys-backup-${new Date().toISOString().slice(0, 10)}.json`;
   const file = new File([blob], name, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); toast('Backup shared'); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  if (window.__saveFile) { await window.__saveFile(name, blob); return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   toast(`Backup saved: ${all.length} surveys, ${ph.length} photos`);
 }
@@ -555,4 +557,3 @@ async function start() {
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.__NO_SW) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 start().catch((e) => { view.innerHTML = `<p class="warn">The app could not start: ${esc(e.message)}. Make sure the browser is not in private mode.</p>`; });
-export { fileBase };

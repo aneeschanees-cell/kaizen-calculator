@@ -4,6 +4,7 @@ let dbp = null;
 function open() {
   if (!dbp) {
     dbp = new Promise((res, rej) => {
+      if (!window.indexedDB) return rej(new Error('No IndexedDB'));
       const r = indexedDB.open(DB, VER);
       r.onupgradeneeded = () => {
         const d = r.result;
@@ -17,7 +18,17 @@ function open() {
   }
   return dbp;
 }
+// In-memory fallback where the browser blocks IndexedDB (private mode, some embedded viewers)
+let mem = null;
+export const memoryOnly = () => !!mem;
+function memTx(store, fn) {
+  const m = mem[store];
+  const api = { get: (k) => ({ result: m.get(k) }), getAll: () => ({ result: [...m.values()] }), put: (v, k) => { m.set(k ?? v.id, v); return {}; }, delete: (k) => { m.delete(k); return {}; },
+    index: () => ({ getAll: (sid) => ({ result: [...m.values()].filter((p) => p.survey === sid) }) }) };
+  const r = fn(api); return Promise.resolve(r && r.result);
+}
 function tx(store, mode, fn) {
+  if (mem) return memTx(store, fn);
   return open().then((d) => new Promise((res, rej) => {
     const t = d.transaction(store, mode);
     let out;
@@ -26,7 +37,11 @@ function tx(store, mode, fn) {
     t.oncomplete = () => res(out);
     t.onerror = () => rej(t.error);
     t.onabort = () => rej(t.error || new Error('Storage aborted'));
-  }));
+  }), (e) => { // IndexedDB blocked: keep working for this session only
+    console.warn('IndexedDB unavailable, using memory', e);
+    mem = mem || { surveys: new Map(), photos: new Map(), kv: new Map() };
+    return memTx(store, fn);
+  });
 }
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 

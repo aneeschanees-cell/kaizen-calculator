@@ -1,5 +1,5 @@
 // Site Condition Report PDF (A4, jsPDF + AutoTable). Layout follows form SCR-001.
-import { photos as photoStore } from './db.js';
+import { photos } from './db.js';
 import { roomArea, totalArea, f2, fmtDate, fileBase, FORM_REF, progress } from './model.js';
 import { forPdf } from './image.js';
 
@@ -9,6 +9,7 @@ export let FONT_BASE = '../fonts/';
 export const setFontBase = (b) => { FONT_BASE = b; };
 function b64(buf) { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
 export function preloadFonts() {
+  if (window.__FONTS) { fontData = FONTS.map(([f]) => window.__FONTS[f]); return Promise.resolve(true); }
   if (!fontPromise) {
     fontPromise = Promise.all(FONTS.map(([f]) => fetch(FONT_BASE + f).then((r) => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); })))
       .then((b) => { fontData = b.map(b64); return true; }).catch(() => { fontPromise = null; return false; });
@@ -136,7 +137,7 @@ export async function buildPdf(s, settings = {}, onStep = () => {}) {
     for (let k = 0; k < list.length; k++) {
       onStep(`Adding photo ${k + 1} of ${list.length}`);
       const p = list[k];
-      const rec = await photoStore.get(p.id);
+      const rec = await photos.get(p.id);
       if (col === 0 && y + rowH > BOTTOM) { doc.addPage(); y = 16; }
       const x = M + col * (cw + gap);
       doc.setFillColor(...ZEBRA); doc.setDrawColor(...LINE); doc.setLineWidth(0.15); doc.rect(x, y, cw, ih, 'FD');
